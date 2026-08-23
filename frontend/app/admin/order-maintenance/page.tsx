@@ -9,6 +9,7 @@ import {
   formatDeliveryAddressForDisplay,
   parseStoredDeliveryAddress,
 } from '@/lib/deliveryAddressFormat'
+import { getPaymentModeLabel } from '@/lib/paymentLabels'
 
 interface OrderItem {
   id: number
@@ -325,7 +326,7 @@ export default function OrderMaintenancePage() {
                             <div className="text-sm font-medium text-gray-900">₹{(order.total_amount != null ? Number(order.total_amount) : 0).toFixed(2)}</div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className="text-sm text-gray-900 capitalize">{order.payment_mode}</span>
+                            <span className="text-sm text-gray-900">{getPaymentModeLabel(order.payment_mode)}</span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(order.order_status)}`}>
@@ -394,7 +395,7 @@ export default function OrderMaintenancePage() {
                       </div>
                       <div>
                         <p className="text-xs text-gray-500 mb-1">Payment</p>
-                        <p className="text-sm font-semibold text-gray-900 capitalize">{order.payment_mode}</p>
+                        <p className="text-sm font-semibold text-gray-900">{getPaymentModeLabel(order.payment_mode)}</p>
                       </div>
                       <div>
                         <p className="text-xs text-gray-500 mb-1">Date</p>
@@ -569,7 +570,7 @@ export default function OrderMaintenancePage() {
                     <div className="space-y-3">
                       <div>
                         <p className="text-sm text-gray-500">Payment Mode</p>
-                        <p className="text-base font-medium text-gray-900 capitalize">{selectedOrder.payment_mode}</p>
+                        <p className="text-base font-medium text-gray-900">{getPaymentModeLabel(selectedOrder.payment_mode)}</p>
                       </div>
                       <div>
                         <p className="text-sm text-gray-500">Total Amount</p>

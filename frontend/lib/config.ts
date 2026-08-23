@@ -32,6 +32,8 @@ export const appConfig = {
     'Your one-stop destination for delicious sweets and savories.',
   shopPhoneNumber: process.env.NEXT_PUBLIC_SHOP_PHONE_NUMBER || '+91 8667377257',
   shopEmail: process.env.NEXT_PUBLIC_SHOP_EMAIL || 'info@sweetshop.com',
+  /** Instagram handle (with or without @). Empty hides the footer Instagram link. */
+  shopInstagramId: trimEnv(process.env.NEXT_PUBLIC_SHOP_INSTAGRAM_ID).replace(/^@/, ''),
 
   shopAddressLine1: trimEnv(process.env.NEXT_PUBLIC_SHOP_ADDRESS_LINE_1),
   shopAddressLine2: trimEnv(process.env.NEXT_PUBLIC_SHOP_ADDRESS_LINE_2),

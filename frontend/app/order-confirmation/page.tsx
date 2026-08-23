@@ -7,6 +7,7 @@ import { appConfig } from '@/lib/config'
 import { getAppTheme } from '@/lib/theme'
 import ReceiptDeliveryAddressBlock from '@/components/ReceiptDeliveryAddressBlock'
 import { resolveDisplayState } from '@/lib/deliveryAddressFormat'
+import { getPaymentModeLabel } from '@/lib/paymentLabels'
 
 function OrderConfirmationContent() {
   const searchParams = useSearchParams()
@@ -98,7 +99,7 @@ function OrderConfirmationContent() {
   
   const displayState = resolveDisplayState(order.stateName, order.deliveryAddress, order.state)
 
-  const paymentModeText = order.paymentMode === 'razorpay' ? 'UPI / Card' : 'Cash on Delivery'
+  const paymentModeText = getPaymentModeLabel(order.paymentMode)
   const statusText = order.status === 'paid' ? 'Confirmed' : 
                      order.status === 'confirmed' ? 'Confirmed' :
                      order.status === 'payment_pending' ? 'Payment Pending' :

@@ -4,9 +4,35 @@ interface FooterProps {
   className?: string
 }
 
+function InstagramColorIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <radialGradient id="instagram-footer-gradient" cx="30%" cy="107%" r="150%">
+          <stop offset="0%" stopColor="#fdf497" />
+          <stop offset="5%" stopColor="#fdf497" />
+          <stop offset="45%" stopColor="#fd5949" />
+          <stop offset="60%" stopColor="#d6249f" />
+          <stop offset="90%" stopColor="#285AEB" />
+        </radialGradient>
+      </defs>
+      <path
+        fill="url(#instagram-footer-gradient)"
+        d="M7 2C4.243 2 2 4.243 2 7v10c0 2.757 2.243 5 5 5h10c2.757 0 5-2.243 5-5V7c0-2.757-2.243-5-5-5H7zm10 2c1.654 0 3 1.346 3 3v10c0 1.654-1.346 3-3 3H7c-1.654 0-3-1.346-3-3V7c0-1.654 1.346-3 3-3h10zm-5 3a5 5 0 100 10 5 5 0 000-10zm0 2a3 3 0 110 6 3 3 0 010-6zm5.5-.75a1.25 1.25 0 11-2.5 0 1.25 1.25 0 012.5 0z"
+      />
+    </svg>
+  )
+}
+
 export default function Footer({ className = '' }: FooterProps) {
   const cityPinStateLine = formatReceiptCityPinStateLine()
   const showStoreAddress = hasAnyShopAddressField()
+  const instagramId = appConfig.shopInstagramId
 
   return (
     <footer className={`bg-gray-800 text-white mt-auto ${className}`}>
@@ -45,6 +71,20 @@ export default function Footer({ className = '' }: FooterProps) {
               <p>
                 Email: <a href={`mailto:${appConfig.shopEmail}`} className="hover:text-white transition-colors">{appConfig.shopEmail}</a>
               </p>
+              {instagramId && (
+                <p>
+                  <a
+                    href={`https://instagram.com/${instagramId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                    aria-label={`Instagram ${instagramId}`}
+                  >
+                    <InstagramColorIcon className="w-4 h-4 shrink-0" />
+                    <span>{instagramId}</span>
+                  </a>
+                </p>
+              )}
             </div>
           </div>
         </div>

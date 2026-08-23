@@ -59,7 +59,7 @@ export default function Header() {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
-        <div className="max-w-md lg:max-w-7xl mx-auto px-2 sm:px-4 py-3">
+        <div className="max-w-md lg:max-w-7xl mx-auto px-2 sm:px-4 py-2">
           <div className="flex items-center justify-between gap-1 sm:gap-3 flex-nowrap">
             {/* Left: Logo + Brand Title */}
             <div className="flex items-center gap-1 sm:gap-3">
@@ -67,7 +67,7 @@ export default function Header() {
                 href={isAdminRoute ? "/admin" : "/"}
                 className="touch-manipulation flex-shrink-0"
               >
-                <div className="relative w-10 h-10 flex items-center justify-center">
+                <div className="relative w-12 h-12 flex items-center justify-center bg-white rounded p-1.5 box-border">
                   {logoUrl ? (
                     <img
                       src={logoUrl}
