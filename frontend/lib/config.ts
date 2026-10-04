@@ -23,6 +23,21 @@ function parsePositiveInt(value: string | undefined, fallback: number): number {
   return Number.isFinite(n) && n > 0 ? n : fallback
 }
 
+const DEFAULT_ORDER_CONFIRMATION_MESSAGE =
+  'Complete your UPI payment using the QR code shared in WhatsApp, then send your payment confirmation to the WhatsApp number provided.'
+
+/**
+ * NEXT_PUBLIC_ORDER_CONFIRMATION_MESSAGE — optional order confirmation info text.
+ * Unset → default message. Explicit empty string → hidden on the confirmation page.
+ */
+function resolveOrderConfirmationMessage(): string {
+  const raw = process.env.NEXT_PUBLIC_ORDER_CONFIRMATION_MESSAGE
+  if (raw === undefined) {
+    return DEFAULT_ORDER_CONFIRMATION_MESSAGE
+  }
+  return trimEnv(raw)
+}
+
 export const appConfig = {
   shopName: process.env.NEXT_PUBLIC_SHOP_NAME || 'Siva Ganapathy Sweets',
   themeKey: process.env.NEXT_PUBLIC_THEME_KEY || 'default',
@@ -55,6 +70,9 @@ export const appConfig = {
     process.env.NEXT_PUBLIC_RECEIPT_CONSUMPTION_DAYS,
     7
   ),
+
+  /** Info message below Status/Payment on order confirmation. Empty hides the block. */
+  orderConfirmationMessage: resolveOrderConfirmationMessage(),
 }
 
 /** Single line: `City - Pincode, State` (only defined parts included). */

@@ -10,6 +10,12 @@ import {
   parseStoredDeliveryAddress,
 } from '@/lib/deliveryAddressFormat'
 import { getPaymentModeLabel } from '@/lib/paymentLabels'
+import {
+  getAdminStatusBadgeClass,
+  getAvailableStatusOptions,
+  getOrderStatusIconKind,
+  getAdminOrderStatusLabel,
+} from '@/constants/orderStatuses'
 
 interface OrderItem {
   id: number
@@ -38,25 +44,6 @@ interface Order {
   payment_mode: string
   created_at: string
   updated_at: string
-}
-
-const ORDER_STATUSES = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'payment_pending', label: 'Payment Pending' },
-  { value: 'confirmed', label: 'Confirmed' },
-  { value: 'paid', label: 'Paid' },
-  { value: 'cancelled', label: 'Cancelled' },
-  { value: 'completed', label: 'Completed' },
-]
-
-// Define valid status transitions
-const VALID_TRANSITIONS: Record<string, string[]> = {
-  pending: ['confirmed', 'cancelled'],
-  payment_pending: ['paid', 'cancelled'],
-  confirmed: ['completed', 'cancelled'],
-  paid: ['confirmed', 'completed', 'cancelled'],
-  cancelled: [], // Cannot transition from cancelled
-  completed: [], // Cannot transition from completed
 }
 
 export default function OrderMaintenancePage() {
@@ -116,31 +103,17 @@ export default function OrderMaintenancePage() {
   }
 
   // Get status badge styling
-  const getStatusBadge = (status: string) => {
-    const styles: Record<string, string> = {
-      pending: 'bg-yellow-100 text-yellow-800',
-      payment_pending: 'bg-orange-100 text-orange-800',
-      confirmed: 'bg-blue-100 text-blue-800',
-      paid: 'bg-green-100 text-green-800',
-      cancelled: 'bg-red-100 text-red-800',
-      completed: 'bg-gray-100 text-gray-800',
-    }
-    return styles[status] || 'bg-gray-100 text-gray-800'
-  }
+  const getStatusBadge = (status: string) => getAdminStatusBadgeClass(status)
 
   // Get status icon
   const getStatusIcon = (status: string) => {
-    switch (status) {
+    switch (getOrderStatusIconKind(status)) {
       case 'pending':
-      case 'payment_pending':
         return <Clock className="w-4 h-4" />
-      case 'confirmed':
-      case 'paid':
+      case 'success':
         return <CheckCircle2 className="w-4 h-4" />
       case 'cancelled':
         return <XCircle className="w-4 h-4" />
-      case 'completed':
-        return <CheckCircle2 className="w-4 h-4" />
       default:
         return null
     }
@@ -159,11 +132,7 @@ export default function OrderMaintenancePage() {
   }
 
   // Get available status transitions for an order
-  const getAvailableStatuses = (currentStatus: string) => {
-    return ORDER_STATUSES.filter(
-      status => VALID_TRANSITIONS[currentStatus]?.includes(status.value)
-    )
-  }
+  const getAvailableStatuses = (currentStatus: string) => getAvailableStatusOptions(currentStatus)
 
   // Handle status update
   const handleStatusUpdate = async (orderId: number, newStatus: string) => {
@@ -331,7 +300,7 @@ export default function OrderMaintenancePage() {
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(order.order_status)}`}>
                               {getStatusIcon(order.order_status)}
-                              {ORDER_STATUSES.find(s => s.value === order.order_status)?.label || order.order_status}
+                              {getAdminOrderStatusLabel(order.order_status)}
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
@@ -378,7 +347,7 @@ export default function OrderMaintenancePage() {
                       </div>
                       <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(order.order_status)}`}>
                         {getStatusIcon(order.order_status)}
-                        {ORDER_STATUSES.find(s => s.value === order.order_status)?.label || order.order_status}
+                        {getAdminOrderStatusLabel(order.order_status)}
                       </span>
                     </div>
 
@@ -531,7 +500,7 @@ export default function OrderMaintenancePage() {
                         <p className="text-sm text-gray-500 mb-2">Current Status</p>
                         <span className={`inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold rounded-full ${getStatusBadge(selectedOrder.order_status)}`}>
                           {getStatusIcon(selectedOrder.order_status)}
-                          {ORDER_STATUSES.find(s => s.value === selectedOrder.order_status)?.label || selectedOrder.order_status}
+                          {getAdminOrderStatusLabel(selectedOrder.order_status)}
                         </span>
                       </div>
                       <div>
@@ -551,7 +520,7 @@ export default function OrderMaintenancePage() {
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[color:var(--admin-primary)] focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                         >
                           <option value={selectedOrder.order_status}>
-                            {ORDER_STATUSES.find(s => s.value === selectedOrder.order_status)?.label || selectedOrder.order_status} (Current)
+                            {getAdminOrderStatusLabel(selectedOrder.order_status)} (Current)
                           </option>
                           {getAvailableStatuses(selectedOrder.order_status).map((status) => (
                             <option key={status.value} value={status.value}>
@@ -596,7 +565,7 @@ export default function OrderMaintenancePage() {
               <p className="text-sm text-gray-600 mb-4">
                 Are you sure you want to update the order status to{' '}
                 <span className="font-semibold">
-                  {ORDER_STATUSES.find(s => s.value === statusUpdateConfirm.newStatus)?.label || statusUpdateConfirm.newStatus}
+                  {getAdminOrderStatusLabel(statusUpdateConfirm.newStatus)}
                 </span>
                 ?
               </p>

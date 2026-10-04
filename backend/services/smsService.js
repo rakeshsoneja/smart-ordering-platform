@@ -49,7 +49,7 @@ const sendOrderConfirmationSMS = async (phoneNumber, orderDetails) => {
     const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
 
     // Create SMS message
-    const message = `🎉 Order Confirmed!\n\nOrder ID: ${orderDetails.orderId}\nAmount: ₹${orderDetails.amount}\n\nThank you for your order!`;
+    const message = `📦 Order Received — Payment Pending\n\nOrder ID: ${orderDetails.orderId}\nAmount: ₹${orderDetails.amount}\n\nPlease complete UPI payment. Thank you!`;
 
     // Send SMS
     const messageResult = await twilioClient.messages.create({

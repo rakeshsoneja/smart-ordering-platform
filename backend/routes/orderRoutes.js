@@ -11,6 +11,7 @@ const { sendOrderConfirmationWhatsApp } = require('../whatsapp/whatsAppServices'
 const whatsAppConfig = require('../whatsapp/whatsAppConfig');
 const { isStateCodeAllowed } = require('../config/appConfig');
 const { normalizePhone } = require('../utils/phoneUtils');
+const { ORDER_STATUS, getInitialStatusForPaymentMode } = require('../utils/orderStatus');
 
 /**
  * Order Routes
@@ -65,7 +66,7 @@ router.post('/', validateRequest(orderValidationRules), async (req, res, next) =
     const finalAmount = itemTotal + deliveryCharge;
 
     let razorpayOrderId = null;
-    let orderStatus = 'pending';
+    let orderStatus = getInitialStatusForPaymentMode(paymentMode);
 
     // If payment mode is Razorpay, create Razorpay order first
     if (paymentMode === 'razorpay') {
@@ -75,7 +76,7 @@ router.post('/', validateRequest(orderValidationRules), async (req, res, next) =
           customer_phone: customerPhone,
         });
         razorpayOrderId = razorpayOrder.id;
-        orderStatus = 'payment_pending';
+        orderStatus = ORDER_STATUS.PAYMENT_PENDING;
       } catch (error) {
         console.error('Error creating Razorpay order:', error);
         return res.status(500).json({
@@ -83,9 +84,6 @@ router.post('/', validateRequest(orderValidationRules), async (req, res, next) =
           error: 'Failed to initialize payment. Please try again.',
         });
       }
-    } else if (paymentMode === 'cod') {
-      // For COD, order is confirmed immediately
-      orderStatus = 'confirmed';
     }
 
     // For COD orders, deduct inventory atomically before creating order

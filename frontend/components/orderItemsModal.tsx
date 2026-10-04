@@ -5,21 +5,16 @@ import { X, Clock, CheckCircle2, XCircle } from 'lucide-react'
 import { formatDeliveryAddressForDisplay, parseStoredDeliveryAddress } from '@/lib/deliveryAddressFormat'
 import { appConfig } from '@/lib/config'
 import { getAppTheme, type AppTheme } from '@/lib/theme'
+import {
+  getOrderStatusIconKind,
+  getCustomerOrderStatusLabel,
+  getPaymentModeLabel,
+} from '@/constants/orderStatuses'
 
 interface OrderItemsModalProps {
   order: any
   onClose: () => void
 }
-
-const ORDER_STATUSES = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'payment_pending', label: 'Payment Pending' },
-  { value: 'payment_failed', label: 'Payment Failed' },
-  { value: 'confirmed', label: 'Confirmed' },
-  { value: 'paid', label: 'Paid' },
-  { value: 'cancelled', label: 'Cancelled' },
-  { value: 'completed', label: 'Completed' },
-]
 
 /** Read-only status chip: colors from AppTheme only (no hardcoded palette). */
 function getReadOnlyStatusStyle(status: string, theme: AppTheme): CSSProperties {
@@ -41,7 +36,13 @@ function getReadOnlyStatusStyle(status: string, theme: AppTheme): CSSProperties 
     color: fg,
     borderColor: border,
   })
-  if (status === 'paid' || status === 'confirmed' || status === 'completed') {
+  if (
+    status === 'paid' ||
+    status === 'confirmed' ||
+    status === 'completed' ||
+    status === 'preparing' ||
+    status === 'out_for_delivery'
+  ) {
     return line(theme.primaryLight, theme.primary, theme.primaryMuted)
   }
   if (status === 'pending' || status === 'payment_pending') {
@@ -54,19 +55,13 @@ function getReadOnlyStatusStyle(status: string, theme: AppTheme): CSSProperties 
 }
 
 function getStatusIcon(status: string) {
-  switch (status) {
+  switch (getOrderStatusIconKind(status)) {
     case 'pending':
-    case 'payment_pending':
       return <Clock className="w-4 h-4" />
-    case 'payment_failed':
-      return <XCircle className="w-4 h-4" />
-    case 'confirmed':
-    case 'paid':
+    case 'success':
       return <CheckCircle2 className="w-4 h-4" />
     case 'cancelled':
       return <XCircle className="w-4 h-4" />
-    case 'completed':
-      return <CheckCircle2 className="w-4 h-4" />
     default:
       return null
   }
@@ -207,12 +202,12 @@ export default function OrderItemsModal({ order, onClose }: OrderItemsModalProps
                   <span
                     role="status"
                     aria-live="polite"
-                    aria-label={`Order status: ${ORDER_STATUSES.find((s) => s.value === status)?.label || status || 'Unknown'}`}
+                    aria-label={`Order status: ${getCustomerOrderStatusLabel(status)}`}
                     className="pointer-events-none select-none max-w-full"
                     style={getReadOnlyStatusStyle(status, appTheme)}
                   >
                     {getStatusIcon(status)}
-                    {ORDER_STATUSES.find((s) => s.value === status)?.label || status || '—'}
+                    {getCustomerOrderStatusLabel(status)}
                   </span>
                 </div>
               </div>
@@ -222,7 +217,7 @@ export default function OrderItemsModal({ order, onClose }: OrderItemsModalProps
               <div className="space-y-3">
                 <div>
                   <p className="text-sm text-gray-500">Payment Mode</p>
-                  <p className="text-base font-medium text-gray-900 capitalize">{order.paymentMode}</p>
+                  <p className="text-base font-medium text-gray-900">{getPaymentModeLabel(order.paymentMode)}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Total Amount</p>

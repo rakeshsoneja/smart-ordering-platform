@@ -4,6 +4,10 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import axiosInstance from '@/lib/axiosConfig'
 import OrderItemsModal from '@/components/orderItemsModal'
+import {
+  getCustomerStatusTextClass,
+  getCustomerOrderStatusLabel,
+} from '@/constants/orderStatuses'
 
 export default function TrackOrderPage() {
   const router = useRouter()
@@ -119,14 +123,8 @@ export default function TrackOrderPage() {
                 month: 'short',
                 year: 'numeric',
               })
-              const statusText = order.status === 'paid' ? 'Paid' : 
-                                 order.status === 'confirmed' ? 'Confirmed' :
-                                 order.status === 'payment_pending' ? 'Payment Pending' :
-                                 order.status === 'payment_failed' ? 'Payment Failed' :
-                                 'Pending'
-              const statusColor = order.status === 'paid' || order.status === 'confirmed' 
-                ? 'text-green-600' 
-                : 'text-yellow-600'
+              const statusText = getCustomerOrderStatusLabel(order.status)
+              const statusColor = getCustomerStatusTextClass(order.status)
 
               return (
                 <div

@@ -2,6 +2,10 @@ const express = require('express');
 const router = express.Router();
 const { getAllOrders, getOrderById, updateOrderStatus } = require('../models/orderModel');
 const { restoreInventoryForOrder } = require('../models/inventoryModel');
+const {
+  validateStatusUpdate,
+  shouldRestoreInventoryOnCancel,
+} = require('../utils/orderStatus');
 
 /**
  * Admin Order Routes
@@ -121,21 +125,6 @@ router.put('/:id/status', async (req, res, next) => {
       });
     }
 
-    if (!status) {
-      return res.status(400).json({
-        success: false,
-        error: 'Status is required',
-      });
-    }
-
-    const validStatuses = ['pending', 'confirmed', 'paid', 'payment_pending', 'payment_failed', 'cancelled', 'completed'];
-    if (!validStatuses.includes(status)) {
-      return res.status(400).json({
-        success: false,
-        error: `Invalid status. Must be one of: ${validStatuses.join(', ')}`,
-      });
-    }
-
     const order = await getOrderById(orderId);
 
     if (!order) {
@@ -145,8 +134,18 @@ router.put('/:id/status', async (req, res, next) => {
       });
     }
 
-    // COD: stock deducted at confirmed — restore only on confirmed → cancelled
-    if (status === 'cancelled' && order.status === 'confirmed') {
+    const transitionCheck = validateStatusUpdate(order.status, status);
+    if (!transitionCheck.ok) {
+      return res.status(400).json({
+        success: false,
+        error: transitionCheck.error,
+      });
+    }
+
+    const nextStatus = status.trim();
+
+    // Inventory was deducted at order placement — restore only when cancelling from eligible statuses
+    if (nextStatus === 'cancelled' && shouldRestoreInventoryOnCancel(order.status)) {
       const cartItems = order.cart_items;
       const inventoryRestore = await restoreInventoryForOrder(cartItems);
 
@@ -159,7 +158,7 @@ router.put('/:id/status', async (req, res, next) => {
       }
     }
 
-    const updatedOrder = await updateOrderStatus(orderId, status);
+    const updatedOrder = await updateOrderStatus(orderId, nextStatus);
 
     if (!updatedOrder) {
       return res.status(404).json({

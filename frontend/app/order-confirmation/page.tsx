@@ -2,12 +2,30 @@
 
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
+import { Info } from 'lucide-react'
 import axiosInstance from '@/lib/axiosConfig'
 import { appConfig } from '@/lib/config'
 import { getAppTheme } from '@/lib/theme'
 import ReceiptDeliveryAddressBlock from '@/components/ReceiptDeliveryAddressBlock'
 import { resolveDisplayState } from '@/lib/deliveryAddressFormat'
 import { getPaymentModeLabel } from '@/lib/paymentLabels'
+import {
+  getConfirmationStatusTextClass,
+  getCustomerOrderStatusLabel,
+} from '@/constants/orderStatuses'
+
+/** Display-only labels for this page (does not change stored status values). */
+function getOrderConfirmationDisplayStatus(status: string): string {
+  if (status === 'payment_pending') return 'Payment Pending'
+  return getCustomerOrderStatusLabel(status)
+}
+
+function getOrderConfirmationDisplayPayment(paymentMode: string | undefined): string {
+  if (paymentMode === 'cod') return 'UPI'
+  if (paymentMode === 'razorpay') return 'UPI / Card'
+  return paymentMode || '—'
+}
+
 
 function OrderConfirmationContent() {
   const searchParams = useSearchParams()
@@ -100,11 +118,8 @@ function OrderConfirmationContent() {
   const displayState = resolveDisplayState(order.stateName, order.deliveryAddress, order.state)
 
   const paymentModeText = getPaymentModeLabel(order.paymentMode)
-  const statusText = order.status === 'paid' ? 'Confirmed' : 
-                     order.status === 'confirmed' ? 'Confirmed' :
-                     order.status === 'payment_pending' ? 'Payment Pending' :
-                     order.status === 'payment_failed' ? 'Payment Failed' :
-                     'Pending'
+  const statusText = getOrderConfirmationDisplayStatus(order.status)
+  const statusColorClass = getConfirmationStatusTextClass(order.status)
   const showSmsNotice = false
 
   return (
@@ -124,12 +139,28 @@ function OrderConfirmationContent() {
           {/* Line 2: Status and Payment */}
           <div className="mb-3 sm:mb-4 flex flex-col sm:flex-row sm:gap-6 gap-2">
             <p className="text-base sm:text-lg text-gray-800">
-              <span className="font-semibold">Status:</span> <span className="font-bold text-green-600">{statusText}</span>
+              <span className="font-semibold">Status:</span>{' '}
+              <span className={`font-bold ${statusColorClass}`}>{statusText}</span>
             </p>
             <p className="text-base sm:text-lg text-gray-800">
               <span className="font-semibold">Payment:</span> <span className="font-bold">{paymentModeText}</span>
             </p>
           </div>
+
+          {appConfig.orderConfirmationMessage ? (
+            <div className="mb-4 sm:mb-5 flex gap-2.5 sm:gap-3 items-start">
+              <span
+                className="flex-shrink-0 flex h-5 w-5 sm:h-[22px] sm:w-[22px] items-center justify-center rounded-full mt-0.5"
+                style={{ backgroundColor: theme.primary }}
+                aria-hidden
+              >
+                <Info className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-white" strokeWidth={2.5} />
+              </span>
+              <p className="text-sm sm:text-base text-gray-800 italic leading-relaxed min-w-0">
+                {appConfig.orderConfirmationMessage}
+              </p>
+            </div>
+          ) : null}
 
           {/* Order Summary */}
           <div className="mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-gray-300">
